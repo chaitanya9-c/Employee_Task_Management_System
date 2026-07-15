@@ -1,5 +1,6 @@
 const Task = require("../models/Task");
 const Employee = require("../models/Employee");
+const EmployeeTask = require("../models/EmployeeTask");
 
 const createTask = async (req, res) => {
   try {
@@ -24,6 +25,7 @@ const getAllTasks = async (req, res) => {
         include: [
             {
             model: Employee,
+            as: "employees",
             through: {
                 attributes: [],
             },
@@ -47,7 +49,15 @@ const getAllTasks = async (req, res) => {
 const getTaskById = async (req, res) => {
   try {
     const task = await Task.findByPk(req.params.id, {
-      include: Employee,
+      include: [
+        {
+          model: Employee,
+          as: "employees",
+          through: {
+            attributes: [],
+          },
+        },
+      ],
     });
 
     if (!task) {
@@ -261,6 +271,43 @@ const updateTaskProgress = async (req, res) => {
   }
 };
 
+const getTaskAssignments = async (req, res) => {
+  try {
+    const assignments = await EmployeeTask.findAll({
+      include: [
+        {
+          model: Employee,
+          as: "employee",
+          attributes: ["id", "employee_name"],
+        },
+        {
+          model: Task,
+          as: "task",
+          attributes: [
+            "id",
+            "title",
+            "description",
+            "status",
+            "progress",
+            "due_date",
+          ],
+        },
+      ],
+    });
+
+    res.status(200).json({
+      success: true,
+      totalAssignments: assignments.length,
+      assignments,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   createTask,
   getAllTasks,
@@ -271,4 +318,5 @@ module.exports = {
   updateTaskStatus,
   filterTasksByStatus,
   updateTaskProgress,
+  getTaskAssignments,
 };

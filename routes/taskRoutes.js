@@ -13,7 +13,9 @@ const {
   deleteTask,
   assignTask,
   updateTaskStatus,
-  filterTasksByStatus, taskProgress, updateTaskProgress
+  filterTasksByStatus,
+  updateTaskProgress,
+  getTaskAssignments,
 } = require("../controllers/taskController");
 
 // Create Task
@@ -36,6 +38,35 @@ router.get(
   "/filter",
   verifyToken,
   filterTasksByStatus
+);
+
+// Get All Task Assignments
+router.get(
+  "/assignments",
+  verifyToken,
+  getTaskAssignments
+);
+
+// Assign Task To Employee(s)
+router.put(
+  "/assign/:taskId",
+  verifyToken,
+  authorizeRoles("Admin"),
+  assignTask
+);
+
+// Update Task Status
+router.put(
+  "/status/:taskId",
+  verifyToken,
+  updateTaskStatus
+);
+
+// Update Task Progress
+router.put(
+  "/progress/:taskId",
+  verifyToken,
+  updateTaskProgress
 );
 
 // Get Task By ID
@@ -61,25 +92,4 @@ router.delete(
   deleteTask
 );
 
-// Assign Task To Employee
-router.put(
-  "/assign/:taskId",
-  verifyToken,
-  authorizeRoles("Admin"),
-  assignTask
-);
-
-// Update Task Status
-router.put(
-  "/status/:taskId",
-  verifyToken,
-  updateTaskStatus
-);
-
-
-router.put(
-  "/progress/:taskId",
-  verifyToken,
-  updateTaskProgress
-);
 module.exports = router;

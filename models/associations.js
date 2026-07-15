@@ -14,6 +14,17 @@ Task.belongsToMany(Employee, {
   as: "employees",
 });
 
+// Add these
+EmployeeTask.belongsTo(Employee, {
+  foreignKey: "employeeId",
+  as: "employee",
+});
+
+EmployeeTask.belongsTo(Task, {
+  foreignKey: "taskId",
+  as: "task",
+});
+
 module.exports = {
   Employee,
   Task,

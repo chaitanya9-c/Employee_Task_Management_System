@@ -10,6 +10,7 @@ const authRoutes = require("./routes/authRoutes");
 const protectedRoutes = require("./routes/protectedRoutes");
 const employeeRoutes = require("./routes/employeeRoutes");
 const taskRoutes = require("./routes/taskRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(express.json());
 app.use("/api/protected", protectedRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/tasks", taskRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 
 // Home Route
@@ -42,7 +44,7 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log("Database Connected Successfully");
 
-    await sequelize.sync({ alter: true });
+    await sequelize.sync({ force: true });
     console.log("Database Synced Successfully");
 
     app.listen(PORT, () => {
